@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Airbnb iCal link, calendar and export to CSV/Excel: free viewer and checker</title>
+<meta name="description" content="Free Airbnb iCal viewer and checker: drop .ics exports from Airbnb, Booking.com or Vrbo to see booked and free nights, catch nights booked on two channels, and download the stays as CSV for Excel. No sign-up, nothing uploaded.">
+<meta name="theme-color" content="#0B0B0F">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://prometheus-maker.github.io/airbnb-ical-viewer/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prometheus-maker.github.io/airbnb-ical-viewer/">
+<meta property="og:title" content="Airbnb iCal link, calendar and export to CSV/Excel: free viewer and checker">
+<meta property="og:description" content="Drop Airbnb, Booking.com or Vrbo .ics exports to see booked and free nights, catch nights booked on two channels, and download the stays as CSV for Excel.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Airbnb iCal viewer and checker", "url": "https://prometheus-maker.github.io/airbnb-ical-viewer/", "description": "Free Airbnb iCal viewer and checker: drop .ics exports from Airbnb, Booking.com or Vrbo to see booked and free nights, catch nights booked on two channels, and download the stays as CSV for Excel. No sign-up, nothing uploaded.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (runs in a web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Prometheus", "url": "https://prometheus-maker.github.io/about.html"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where do I find the Airbnb iCal link?", "acceptedAnswer": {"@type": "Answer", "text": "In Airbnb go to Calendar › Availability › Connect calendars › Export. Copy the iCal link there, or open it to download the .ics file and drop that file here. For Vrbo it is Calendar › Import/Export › Export, and for Booking.com it is Rates & Availability › Sync calendars › Export."}}, {"@type": "Question", "name": "Why does my Airbnb iCal link say it is not working?", "acceptedAnswer": {"@type": "Answer", "text": "Usually the link was cut short when copied, or Airbnb rotated it. Copy it again from the Export screen. Many calendar hosts also block a web page from reading their link directly, so open the link in a new tab, download the .ics file and drop it here instead."}}, {"@type": "Question", "name": "Why is my Airbnb calendar not syncing with Vrbo or Google Calendar?", "acceptedAnswer": {"@type": "Answer", "text": "Each platform re-reads an imported iCal link on its own schedule, often every few hours, so a new booking can take a while to appear elsewhere. If two channels are booked for the same night before either one syncs, this checker marks that night as booked twice."}}, {"@type": "Question", "name": "How do I export the Airbnb calendar to Excel or CSV?", "acceptedAnswer": {"@type": "Answer", "text": "Load your .ics file above and click Download CSV. The file opens directly in Excel, Numbers and Google Sheets and has the columns source, start, end and nights. Tick semicolon first if your spreadsheet expects semicolon-separated fields."}}, {"@type": "Question", "name": "Does this tool upload my calendar?", "acceptedAnswer": {"@type": "Answer", "text": "No. Files are read in your browser and never sent anywhere. The only network requests are the page itself, anonymous visit counts, and a calendar link you explicitly choose to try."}}, {"@type": "Question", "name": "Can I show booked and free nights on my Wix site?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Availability Calendar: iCal runs on Wix and shows booked and free nights on a rental site. The free plan covers one calendar for this month and next. Premium is $8.99/mo or $7.46/mo billed yearly with a 14-day trial, and syncs Airbnb, Vrbo and Booking.com every 20 minutes, with several calendars, date requests and a bookings CSV."}}, {"@type": "Question", "name": "What happens to cancelled, free or repeating events?", "acceptedAnswer": {"@type": "Answer", "text": "Cancelled events and events marked free (transparent) are skipped. A repeating event is counted once, at its first date, because booking exports from Airbnb, Booking.com and Vrbo do not use repeating events. A single event longer than 400 nights is capped at 400 nights."}}]}</script>
+<script data-goatcounter="https://prometheus-maker.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url("fonts/Bricolage.ttf") format("truetype");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Figtree";src:url("fonts/Figtree.ttf") format("truetype");font-weight:300 900;font-display:swap}
+:root{
+  color-scheme:dark light;
+  --bg:#0B0B0F;--raised:#14141A;--raised2:#1C1C24;--line:#2A2A35;--text:#F3F1EE;--muted:#A19DA6;
+  --cell:#0B0B0F;--dash:#3B3B49;--rowhover:rgba(255,255,255,.03);
+  --accent:#FF8A3D;--accent-text:#FF8A3D;--btn-bg:#FF8A3D;--btn-fg:#1A0D05;
+  --ember:#FF4D2E;--ember-text:#FF7A5C;--warn-bg:rgba(255,77,46,.11);--warn-line:rgba(255,77,46,.5);--stripe:rgba(255,77,46,.3);
+  --dropover:rgba(255,138,61,.08);
+  --s0:#FF8A3D;--s1:#6E9BFF;--s2:#3FBF7F;--s3:#B38CFF;--s4:#8A8794;
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --bg:#FFFFFF;--raised:#F6F7F9;--raised2:#ECEEF2;--line:#E3E5E8;--text:#17161A;--muted:#5E5A63;
+    --cell:#FFFFFF;--dash:#C9CDD4;--rowhover:rgba(0,0,0,.025);
+    --accent:#C2410C;--accent-text:#C2410C;--btn-bg:#C2410C;--btn-fg:#FFFFFF;
+    --ember:#C2410C;--ember-text:#B03A0E;--warn-bg:rgba(194,65,12,.07);--warn-line:rgba(194,65,12,.45);--stripe:rgba(194,65,12,.22);
+    --dropover:rgba(194,65,12,.06);
+    --s0:#EA580C;--s1:#3B6FE0;--s2:#1D9A62;--s3:#7B4DE0;--s4:#6B6875;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.mtitle,.tv,.wc-t h2{font-family:"Bricolage Grotesque",Figtree,sans-serif}
+a{color:var(--accent-text)}
+button,input,textarea{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0}
+.skip{position:absolute;left:-999px;top:8px;background:var(--btn-bg);color:var(--btn-fg);padding:10px 14px;border-radius:10px;font-weight:700;z-index:10}
+.skip:focus{left:12px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+header.top{border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:22px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:750;font-size:16.5px}
+.brand img{width:26px;height:26px;border-radius:7px;display:block}
+.topnav{margin-left:auto;display:flex;align-items:center;gap:22px;font-size:15px}
+.topnav a{color:var(--muted);text-decoration:none}
+.topnav a:hover{color:var(--text)}
+.topnav a.quiet{border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-height:44px;display:inline-flex;align-items:center;color:var(--accent-text);font-weight:600}
+.topnav a.quiet:hover{border-color:var(--accent);color:var(--accent-text)}
+
+/* first screen */
+.hero{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:44px;align-items:start;padding:24px 0 10px}
+h1{font-size:clamp(36px,4.6vw,56px);line-height:1.02;letter-spacing:-.03em;font-weight:750;margin:0 0 14px;text-wrap:balance}
+.lead{color:var(--muted);font-size:18px;line-height:1.5;margin:0 0 20px;max-width:46ch}
+.panel{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:14px}
+#drop{border:1px dashed var(--dash);border-radius:10px;padding:18px 16px 16px;background:var(--cell);transition:border-color .15s,background .15s}
+#drop.over{border-color:var(--accent);background:var(--dropover)}
+.dtitle{font-weight:700;font-size:17px;margin:0 0 2px}
+.dsub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;font:700 15px Figtree,sans-serif;cursor:pointer;text-decoration:none;transition:filter .15s,border-color .15s}
+.btn.primary{background:var(--btn-bg);color:var(--btn-fg)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.07)}
+.btn.ghost{background:var(--cell);color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.minis{display:flex;flex-direction:column;gap:0;margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+details.mini{font-size:14px}
+details.mini summary{cursor:pointer;color:var(--muted);font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.mini summary::-webkit-details-marker{display:none}
+details.mini summary::before{content:"+";display:inline-block;width:12px;font-weight:700;color:var(--accent-text)}
+details.mini[open] summary::before{content:"–"}
+details.mini summary:hover{color:var(--text)}
+.mini-body{display:flex;flex-direction:column;gap:6px;padding:2px 0 12px}
+.lbl{font-size:12.5px;color:var(--muted);font-weight:600}
+.inp{width:100%;background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;min-height:44px}
+textarea.inp{resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}
+.mini-body .btn{align-self:flex-start}
+.minihint{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.files{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.files:empty{display:none}
+.file{display:flex;align-items:center;gap:8px;background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 11px;font-size:13.5px;min-width:0}
+.dot{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
+.fname{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.fmeta{color:var(--muted);margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12.5px}
+.rm{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;border-radius:9px;cursor:pointer}
+.rm:hover{color:var(--text);background:var(--raised2)}
+.msgs{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.msgs:empty{display:none}
+.err{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:9px 12px;font-size:13.5px;color:var(--text);overflow-wrap:anywhere}
+.err b{color:var(--ember-text)}
+.trust{margin:12px 2px 0;font-size:13px;color:var(--muted)}
+
+/* results board */
+.board{background:var(--raised);border:1px solid var(--line);border-radius:20px;padding:16px 20px 16px;min-width:0}
+.calhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mtitle{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.1}
+.calctrl{margin-left:auto;display:flex;align-items:center;gap:6px}
+.iconbtn,.todaybtn{height:44px;background:var(--cell);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.iconbtn{width:44px;padding:0}
+.todaybtn{padding:0 13px;font:600 14px Figtree,sans-serif}
+.iconbtn:hover,.todaybtn:hover{border-color:var(--accent)}
+.cal{display:flex;flex-direction:column;gap:4px}
+.crow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk{font-size:12px;color:var(--muted);font-weight:600;text-align:center;padding:2px 0 5px}
+.day{position:relative;min-height:52px;border-radius:10px;background:var(--cell);padding:5px 6px;overflow:hidden}
+.day.blank{background:transparent}
+.dn{font-size:13px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;color:var(--muted);font-variant-numeric:tabular-nums}
+.day.booked .dn{color:var(--text)}
+.day.today .dn{background:var(--text);color:var(--bg)}
+.bars{position:absolute;left:6px;right:6px;bottom:5px;display:flex;gap:2px;height:4px}
+.bars i{flex:1;border-radius:2px;height:4px}
+.day.overlap{box-shadow:inset 0 0 0 1.5px var(--ember);background:repeating-linear-gradient(135deg,var(--stripe) 0 5px,transparent 5px 10px),var(--cell)}
+.day.checkout::after{content:"";position:absolute;top:0;right:0;width:0;height:0;border-top:9px solid var(--muted);border-left:9px solid transparent;border-top-right-radius:9px;opacity:.7}
+.monthline{font-size:13.5px;color:var(--muted);margin:11px 2px 0;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:5px 16px;margin:9px 2px 0;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+.sw.free{background:var(--cell);border:1px solid var(--dash)}
+.sw.booked{background:var(--s0)}
+.sw.twice{background:repeating-linear-gradient(135deg,var(--ember) 0 3px,transparent 3px 6px);border:1.5px solid var(--ember)}
+.sw.out{background:linear-gradient(225deg,var(--muted) 0 42%,transparent 42%);border-radius:0 4px 0 0}
+#overlap{margin-top:0}
+.callout{margin-top:13px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:14px;padding:13px 15px}
+.callout-t{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:19px;font-weight:700;color:var(--ember-text);letter-spacing:-.01em;line-height:1.2}
+.callout ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.callout li{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:14px;align-items:baseline}
+.od{font-weight:700;color:var(--text)}
+.os{color:var(--muted);overflow-wrap:anywhere}
+.on{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.callout-note{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.okline,.hintline{margin:12px 2px 0;font-size:13.5px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}
+.tile{background:var(--cell);border-radius:12px;padding:10px 12px 11px;min-width:0}
+.tl{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.25}
+.tv{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ts{font-size:11.5px;color:var(--muted);line-height:1.3;margin-top:1px}
+.tile.warn .tv{color:var(--ember-text)}
+
+/* lower sections */
+.sect{margin-top:54px}
+.sect h2{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 6px;line-height:1.15}
+.sect .sub{color:var(--muted);font-size:15px;margin:0 0 16px;max-width:62ch}
+.stays-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.stays-head h2{margin:0}
+.count{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.export{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--raised)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:11px 15px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 15px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--rowhover)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:18px}
+.src{display:inline-flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.empty{color:var(--muted);text-align:center;padding:22px 15px!important}
+.table-note{margin:8px 2px 0;font-size:12.5px;color:var(--muted)}
+.table-note:empty{display:none}
+.gaps{margin-top:16px}
+.gaps h3{font-size:16px;font-weight:700;margin:0 0 8px;letter-spacing:-.01em}
+.gaps ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.gaps li{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.gaps li span{color:var(--muted)}
+
+.howto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:38px;align-items:start}
+.plat{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.plat li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+.plat b{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-size:17px;font-weight:700;padding-top:3px}
+.path{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:5px 9px;display:inline-block;margin-bottom:5px;line-height:1.4}
+.plat p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.notes .nb{margin:0 0 18px}
+.notes h3{font-size:16.5px;font-weight:700;margin:0 0 4px;font-family:"Bricolage Grotesque",Figtree,sans-serif}
+.notes p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+.notes a{text-underline-offset:2px}
+
+.faq details{border-bottom:1px solid var(--line)}
+.faq .faq-list{border-top:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:13px 2px;font-weight:600;font-size:16px;min-height:50px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-left:auto;color:var(--accent-text);font-weight:700;font-size:21px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.6;max-width:78ch}
+
+.wixcard{margin-top:54px;background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.wc-t{flex:1 1 440px;min-width:0}
+.wixcard h2{font-size:23px;font-weight:700;letter-spacing:-.02em;margin:0 0 7px;line-height:1.2}
+.wixcard p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6;max-width:66ch}
+.wixcard .btn{flex:none}
+
+footer.ft{margin-top:46px;border-top:1px solid var(--line);padding:18px 0 26px;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between;color:var(--muted);font-size:13.5px}
+footer.ft a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+footer.ft a:hover{color:var(--text)}
+footer.ft .fgrp{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:26px;padding-top:26px}
+  .lead{max-width:60ch}
+  .howto{grid-template-columns:minmax(0,1fr);gap:30px}
+}
+@media (max-width:720px){
+  .wrap{padding:0 16px}
+  .topnav{gap:14px}
+  .topnav a.hide-sm{display:none}
+  .topbar{height:58px}
+  h1{font-size:clamp(32px,9vw,42px)}
+  .lead{font-size:16.5px}
+  .board{padding:14px 12px 14px;border-radius:18px}
+  .mtitle{font-size:22px}
+  .day{min-height:46px;padding:4px 4px;border-radius:8px}
+  .dn{font-size:12px;width:21px;height:21px}
+  .wk{font-size:11px;padding-bottom:3px}
+  .bars{left:4px;right:4px;bottom:4px;height:3px}
+  .bars i{height:3px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tv{font-size:23px}
+  .sect{margin-top:40px}
+  .sect h2{font-size:24px}
+  .export{margin-left:0}
+  .plat li{grid-template-columns:minmax(0,1fr);gap:4px}
+  .wixcard{padding:18px 16px}
+  .wixcard .btn{width:100%}
+  footer.ft{padding-bottom:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the iCal checker</a>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brand" href="https://prometheus-maker.github.io/"><img src="mark.svg" alt="" width="26" height="26"> Prometheus</a>
+    <nav class="topnav" aria-label="Site">
+      <a class="hide-sm" href="#how">Where to find the link</a>
+      <a class="hide-sm" href="#faq">Questions</a>
+      <a class="quiet" href="https://www.wix.com/app-market/prometheus-availability-calendar-ical" target="_blank" rel="noopener" data-goatcounter-click="lmi-availcal-cta-top">Wix app</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+<section class="hero" id="tool" aria-label="Airbnb iCal checker">
+  <div class="intro">
+    <h1>Airbnb iCal viewer and checker</h1>
+    <p class="lead">Drop your Airbnb, Booking.com or Vrbo .ics exports. See booked and free nights, catch nights booked on two channels, and download the stays as CSV for Excel.</p>
+    <div class="panel">
+      <div id="drop">
+        <p class="dtitle">Drop .ics files here</p>
+        <p class="dsub">One export per channel. Several files at once is fine.</p>
+        <input class="sr" type="file" id="file" accept=".ics,.ical,.ifb,text/calendar" multiple aria-label="Choose .ics calendar files">
+        <div class="btnrow">
+          <button class="btn primary" type="button" id="pick">Choose .ics files</button>
+          <button class="btn ghost" type="button" id="sample">Load sample calendars</button>
+        </div>
+        <div class="minis">
+          <details class="mini" id="pasteBox">
+            <summary>Paste iCal text instead</summary>
+            <div class="mini-body">
+              <label class="lbl" for="pasteName">Name for this calendar</label>
+              <input class="inp" id="pasteName" type="text" placeholder="airbnb.ics" autocomplete="off">
+              <label class="lbl" for="pasteText">iCal text</label>
+              <textarea class="inp" id="pasteText" rows="4" placeholder="BEGIN:VCALENDAR …" spellcheck="false"></textarea>
+              <button class="btn ghost" type="button" id="pasteAdd">Read pasted calendar</button>
+            </div>
+          </details>
+          <details class="mini" id="linkBox">
+            <summary>Try a calendar link</summary>
+            <div class="mini-body">
+              <label class="lbl" for="linkUrl">Link to an .ics file (https or webcal)</label>
+              <input class="inp" id="linkUrl" type="url" placeholder="https://…/calendar.ics" autocomplete="off" spellcheck="false">
+              <button class="btn ghost" type="button" id="linkTry">Try link</button>
+              <p class="minihint">Works only when the calendar host allows browser requests. Airbnb and Booking.com usually block it: open the link in a new tab, download the .ics file, then drop it above.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+      <ul class="files" id="files" aria-label="Loaded calendars"></ul>
+      <div class="msgs" id="msgs" role="alert"></div>
+      <p class="trust">Free, no sign-up. Files are read in this browser and never uploaded.</p>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+  </div>
+
+  <div class="board" aria-label="Calendar results">
+    <div class="calhead">
+      <h2 class="mtitle" id="monthTitle">Month</h2>
+      <div class="calctrl">
+        <button class="iconbtn" type="button" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="todaybtn" type="button" id="todayBtn">Today</button>
+        <button class="iconbtn" type="button" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <div class="cal" id="cal" role="grid" aria-label="Booked and free nights"></div>
+    <div class="monthline" id="monthLine"></div>
+    <div class="legend" aria-label="Calendar legend">
+      <span><i class="sw free"></i>Free night</span>
+      <span><i class="sw booked"></i>Booked night (bar colour = file)</span>
+      <span><i class="sw twice"></i>Booked twice</span>
+      <span><i class="sw out"></i>Check-out day</span>
+    </div>
+    <div id="overlap"></div>
+    <div class="tiles" aria-label="Summary">
+      <div class="tile"><div class="tl">Stays</div><div class="tv" id="tStays">–</div><div class="ts" id="tStaysSub">no calendars yet</div></div>
+      <div class="tile"><div class="tl">Booked</div><div class="tv" id="tBooked">–</div><div class="ts">next 30 nights</div></div>
+      <div class="tile"><div class="tl">Free</div><div class="tv" id="tFree">–</div><div class="ts">next 30 nights</div></div>
+      <div class="tile" id="tileOverlap"><div class="tl">Booked twice</div><div class="tv" id="tOverlap">–</div><div class="ts">nights, all calendars</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sect" id="stays" aria-labelledby="staysH">
+  <div class="stays-head">
+    <h2 id="staysH">Stays</h2>
+    <span class="count" id="staysCount"></span>
+    <div class="export">
+      <label class="chk"><input type="checkbox" id="semi"> Semicolon CSV (some Excel locales)</label>
+      <button class="btn primary" type="button" id="csv" data-goatcounter-click="lmi-availcal-csv" title="UTF-8 CSV: opens in Excel, Numbers or Google Sheets" disabled>Download CSV</button>
+    </div>
+  </div>
+  <div class="tablewrap">
+    <table id="staysTable">
+      <thead><tr><th scope="col">Source</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col" class="num">Nights</th></tr></thead>
+      <tbody id="staysBody"><tr><td colspan="4" class="empty">No stays yet. Drop a .ics file above, or load the sample calendars.</td></tr></tbody>
+    </table>
+  </div>
+  <p class="table-note" id="tableNote"></p>
+  <div class="gaps" id="gapsSection" hidden>
+    <h3>Free gaps between stays</h3>
+    <ul id="gaps"></ul>
+  </div>
+</section>
+
+<section class="sect howto" id="how" aria-labelledby="howH">
+  <div>
+    <h2 id="howH">Where to find your iCal link</h2>
+    <p class="sub">Each channel keeps its own export link. Copy the link or download the .ics file, then load it in the checker above.</p>
+    <ul class="plat">
+      <li><b>Airbnb</b><div><span class="path">Calendar › Availability › Connect calendars › Export</span><p>Copy the iCal link shown there, or open it to download the .ics file.</p></div></li>
+      <li><b>Vrbo</b><div><span class="path">Calendar › Import/Export › Export</span><p>Export the calendar as a file or link and drop the .ics here.</p></div></li>
+      <li><b>Booking.com</b><div><span class="path">Rates &amp; Availability › Sync calendars › Export</span><p>The export link or .ics file lists every closed and booked night.</p></div></li>
+    </ul>
+  </div>
+  <div class="notes">
+    <h2>If the link stops working</h2>
+    <p class="sub">The two problems hosts run into most with Airbnb, Vrbo and Booking.com calendars.</p>
+    <div class="nb">
+      <h3>The link says not working</h3>
+      <p>Airbnb and Booking.com can rotate an export link, or it was copied with a character missing. Copy it again from the Export screen. Many calendar hosts also block a web page from reading their link directly, so open the link in a new tab, download the .ics file and drop it in above.</p>
+    </div>
+    <div class="nb">
+      <h3>Bookings don't show on the other channel</h3>
+      <p>Vrbo, Airbnb and Google Calendar re-read an imported calendar on their own schedule, often every few hours. Until they do, the same night can be booked on two channels; the overlap check above catches those nights. The <a href="#wix">Availability Calendar: iCal</a> app on Wix refreshes linked calendars every 20 minutes on Premium.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sect faq" id="faq" aria-labelledby="faqH">
+  <h2 id="faqH">Questions</h2>
+  <p class="sub">Airbnb iCal links, sync timing, Excel export and privacy.</p>
+  <div class="faq-list">
+    <details>
+      <summary>Where do I find the Airbnb iCal link?</summary>
+      <p>In Airbnb go to Calendar › Availability › Connect calendars › Export. Copy the iCal link there, or open it to download the .ics file and drop that file here. For Vrbo it is Calendar › Import/Export › Export, and for Booking.com it is Rates &amp; Availability › Sync calendars › Export.</p>
+    </details>
+    <details>
+      <summary>Why does my Airbnb iCal link say it is not working?</summary>
+      <p>Usually the link was cut short when copied, or Airbnb rotated it. Copy it again from the Export screen. Many calendar hosts also block a web page from reading their link directly, so open the link in a new tab, download the .ics file and drop it here instead.</p>
+    </details>
+    <details>
+      <summary>Why is my Airbnb calendar not syncing with Vrbo or Google Calendar?</summary>
+      <p>Each platform re-reads an imported iCal link on its own schedule, often every few hours, so a new booking can take a while to appear elsewhere. If two channels are booked for the same night before either one syncs, this checker marks that night as booked twice.</p>
+    </details>
+    <details>
+      <summary>How do I export the Airbnb calendar to Excel or CSV?</summary>
+      <p>Load your .ics file above and click Download CSV. The file opens directly in Excel, Numbers and Google Sheets and has the columns source, start, end and nights. Tick semicolon first if your spreadsheet expects semicolon-separated fields.</p>
+    </details>
+    <details>
+      <summary>Does this tool upload my calendar?</summary>
+      <p>No. Files are read in your browser and never sent anywhere. The only network requests are the page itself, anonymous visit counts, and a calendar link you explicitly choose to try.</p>
+    </details>
+    <details>
+      <summary>Can I show booked and free nights on my Wix site?</summary>
+      <p>Yes. Availability Calendar: iCal runs on Wix and shows booked and free nights on a rental site. The free plan covers one calendar for this month and next. Premium is $8.99/mo or $7.46/mo billed yearly with a 14-day trial, and syncs Airbnb, Vrbo and Booking.com every 20 minutes, with several calendars, date requests and a bookings CSV.</p>
+    </details>
+    <details>
+      <summary>What happens to cancelled, free or repeating events?</summary>
+      <p>Cancelled events and events marked free (transparent) are skipped. A repeating event is counted once, at its first date, because booking exports from Airbnb, Booking.com and Vrbo do not use repeating events. A single event longer than 400 nights is capped at 400 nights.</p>
+    </details>
+  </div>
+</section>
+
+<section class="wixcard" id="wix" aria-labelledby="wixH">
+  <div class="wc-t">
+    <h2 id="wixH">Put these nights on your Wix site</h2>
+    <p>Availability Calendar: iCal shows booked and free nights on a Wix rental site and imports the same Airbnb, Vrbo and Booking.com calendars. Free plan: one calendar, this month and next. Premium is $8.99/mo or $7.46/mo billed yearly (14-day trial): several calendars, sync every 20 minutes, date requests and bookings CSV.</p>
+  </div>
+  <a class="btn ghost" href="https://www.wix.com/app-market/prometheus-availability-calendar-ical" target="_blank" rel="noopener" data-goatcounter-click="lmi-availcal-cta-bottom">See it on the Wix App Market ↗</a>
+</section>
+
+<footer class="ft">
+  <div class="fgrp">
+    <span>Made by <a href="https://prometheus-maker.github.io/about.html" target="_blank" rel="noopener">Prometheus</a></span>
+    <span><a href="https://prometheus-maker.github.io/privacy.html" target="_blank" rel="noopener">Privacy</a>: files stay in your browser, visits counted anonymously</span>
+  </div>
+  <div class="fgrp">
+    <a href="https://prometheus-maker.github.io/notes/wix-double-booking-rental.html" target="_blank" rel="noopener">Stopping double bookings</a>
+    <a href="https://prometheus-maker.github.io/notes/wix-availability-calendar-holiday-rental.html" target="_blank" rel="noopener">Rental availability calendar</a>
+    <span>Prometheus apps are published by RiverHub d.o.o.</span>
+  </div>
+</footer>
+</main>
+
+<noscript><p style="max-width:720px;margin:24px auto;padding:0 16px">This checker runs in your browser with JavaScript. Enable JavaScript on this page; files are still never uploaded.</p></noscript>
+<script src="ical.js?v=98e227f2"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.IcalCore;
+  var $ = function (s) { return document.querySelector(s); };
+  var tz = 'UTC';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { /* keep UTC */ }
+  var todayStr = C.today(new Date(), tz);
+  var fmtLongNoWeekday = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  var fmtTable = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  var fmtDMY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  var fmtMonth = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+  var state = {
+    files: [],      // { name, text } of readable calendars, in load order
+    errors: [],     // { name, error } of files that could not be read
+    data: null,
+    today: todayStr,
+    view: { y: +todayStr.slice(0, 4), m: +todayStr.slice(5, 7) - 1 }
+  };
+  var lastLive = '';
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function dObj(day) { return new Date(day + 'T00:00:00Z'); }
+  function fmtRange(start, endExclusive) {
+    var last = C.addDays(endExclusive, -1);
+    return start === last ? fmtDMY.format(dObj(start)) : fmtDMY.format(dObj(start)) + ' – ' + fmtDMY.format(dObj(last));
+  }
+  function cssVar(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+    v = (v || '').trim();
+    return v || fallback;
+  }
+  function sourceColor(colorIdx) { return cssVar('--s' + (((colorIdx % 5) + 5) % 5), '#FF8A3D'); }
+  function hexToRgba(hex, a) {
+    hex = String(hex).replace('#', '');
+    if (hex.length === 3) hex = hex.split('').map(function (c) { return c + c; }).join('');
+    var n = parseInt(hex, 16);
+    if (isNaN(n)) return 'rgba(255,138,61,' + a + ')';
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  // ---------- loading calendars ----------
+  function recompute(jump) {
+    state.data = C.analyze(state.files, { tz: tz, today: state.today });
+    if (jump) state.view = C.pickView(state.data, state.today, state.view);
+    render();
+    updateLive();
+  }
+
+  function addSource(name, text) {
+    name = String(name || 'calendar.ics').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').slice(0, 120) || 'calendar.ics';
+    var r = C.parseIcal(text, { tz: tz });
+    if (!r.ok) {
+      state.errors.push({ name: name, error: r.error });
+      return false;
+    }
+    var i = state.files.findIndex(function (f) { return f.name === name; });
+    if (i >= 0) state.files[i] = { name: name, text: String(text) };
+    else state.files.push({ name: name, text: String(text) });
+    recompute(true);
+    return true;
+  }
+
+  function handleFiles(list) {
+    var files = Array.prototype.slice.call(list || []);
+    if (!files.length) return;
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        return f.text().then(function (text) {
+          addSource(f.name || 'calendar.ics', text);
+          render();
+        }, function () {
+          state.errors.push({ name: f.name || 'file', error: 'Could not read this file. Try choosing it again.' });
+          render();
+        });
+      });
+    });
+  }
+
+  function sampleIcs() {
+    var t = state.today;
+    var d = function (n) { return C.addDays(t, n).replace(/-/g, ''); };
+    var airbnb = [
+      'BEGIN:VCALENDAR', 'PRODID:-//Airbnb Inc//Hosting Calendar 0.8.8//EN', 'CALSCALE:GREGORIAN', 'VERSION:2.0',
+      'BEGIN:VEVENT', 'DTEND;VALUE=DATE:' + d(7), 'DTSTART;VALUE=DATE:' + d(2), 'DTSTAMP:20261227T090000Z',
+      'UID:sample-airbnb-1@example.test', 'DESCRIPTION:Reservation URL: https://www.airbnb.com/hosting/reservations/details/SAMPLE1',
+      ' X2K\\nPhone Number (Last 4 Digits): 4417', 'SUMMARY:Reserved', 'END:VEVENT',
+      'BEGIN:VEVENT', 'DTEND;VALUE=DATE:' + d(18), 'DTSTART;VALUE=DATE:' + d(14), 'DTSTAMP:20261227T090000Z',
+      'UID:sample-airbnb-2@example.test', 'SUMMARY:Airbnb (Not available)', 'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n') + '\r\n';
+    var booking = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Booking.com B.V.//Booking.com Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT', 'UID:sample-booking-1@example.test', 'DTSTAMP:20261227T060000Z',
+      'DTSTART;VALUE=DATE:' + d(16), 'DTEND;VALUE=DATE:' + d(20), 'SUMMARY:BOOKED', 'END:VEVENT',
+      'BEGIN:VEVENT', 'UID:sample-booking-2@example.test', 'DTSTAMP:20261227T060000Z',
+      'DTSTART;VALUE=DATE:' + d(27), 'DTEND;VALUE=DATE:' + d(30), 'SUMMARY:CLOSED - Not available', 'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n') + '\r\n';
+    state.errors = [];
+    addSource('sample-airbnb.ics', airbnb);
+    addSource('sample-booking.ics', booking);
+    render();
+  }
+
+  // ---------- rendering ----------
+  function render() {
+    var d = state.data;
+    renderFiles(d);
+    renderCalendar(d);
+    renderOverlap(d);
+    renderTiles(d);
+    renderStays(d);
+    renderGaps(d);
+    renderErrors();
+  }
+
+  function renderErrors() {
+    $('#msgs').innerHTML = state.errors.map(function (e) {
+      return '<div class="err"><b>' + esc(e.name) + '</b>: ' + esc(e.error) + '</div>';
+    }).join('');
+  }
+
+  function renderFiles(d) {
+    var ul = $('#files');
+    if (!d || !d.sources.length) { ul.innerHTML = ''; return; }
+    ul.innerHTML = d.files.filter(function (f) { return f.ok; }).map(function (f) {
+      var col = sourceColor(f.color);
+      var meta = f.stays.length + ' stay' + (f.stays.length === 1 ? '' : 's') + (f.skipped ? ' · ' + f.skipped + ' skipped' : '');
+      return '<li class="file"><span class="dot" style="background:' + esc(col) + '"></span><span class="fname">' + esc(f.name) +
+        '</span><span class="fmeta">' + esc(meta) + '</span><button class="rm" type="button" data-remove="' + esc(f.name) +
+        '" aria-label="Remove ' + esc(f.name) + '">×</button></li>';
+    }).join('');
+  }
+
+  function renderCalendar(d) {
+    var y = state.view.y, m = state.view.m;
+    var first = y + '-' + String(m + 1).padStart(2, '0') + '-01';
+    var title = fmtMonth.format(dObj(first));
+    $('#monthTitle').textContent = title;
+    var cal = $('#cal');
+    cal.setAttribute('aria-label', 'Booked and free nights, ' + title);
+
+    var head = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (w) {
+      return '<div class="wk" role="columnheader">' + w + '</div>';
+    }).join('');
+    var rows = ['<div class="crow" role="row">' + head + '</div>'];
+    var lead = C.weekdayMon(first);
+    var cells = [];
+    for (var b = 0; b < lead; b++) cells.push('<div class="day blank" role="gridcell" aria-hidden="true"></div>');
+    var total = C.monthDays(first);
+    for (var i = 0; i < total; i++) {
+      var day = C.addDays(first, i);
+      var srcs = (d && d.byDay[day]) || [];
+      var overlap = srcs.length >= 2;
+      var cls = ['day'];
+      if (srcs.length) cls.push('booked');
+      if (overlap) cls.push('overlap');
+      if (d && d.checkin[day]) cls.push('checkin');
+      if (d && d.checkout[day]) cls.push('checkout');
+      if (day === state.today) cls.push('today');
+      var style = '';
+      if (srcs.length === 1) {
+        style = ' style="background:' + hexToRgba(sourceColor(d.sources[srcs[0]].color), 0.2) + '"';
+      }
+      var label = fmtLongNoWeekday.format(dObj(day));
+      if (srcs.length === 1) label += ', booked on ' + d.sources[srcs[0]].name;
+      else if (overlap) label += ', booked twice on ' + srcs.map(function (si) { return d.sources[si].name; }).join(' and ');
+      else label += ', free';
+      if (d && d.checkin[day]) label += ', check-in day';
+      if (d && d.checkout[day]) label += ', check-out day';
+      if (day === state.today) label += ', today';
+      var bars = '';
+      if (srcs.length) {
+        bars = '<span class="bars" aria-hidden="true">' + srcs.map(function (si) {
+          return '<i style="background:' + esc(sourceColor(d.sources[si].color)) + '"></i>';
+        }).join('') + '</span>';
+      }
+      cells.push('<div class="' + cls.join(' ') + '" role="gridcell" aria-label="' + esc(label) + '"' + style + '><span class="dn">' + (i + 1) + '</span>' + bars + '</div>');
+    }
+    while (cells.length % 7 !== 0) cells.push('<div class="day blank" role="gridcell" aria-hidden="true"></div>');
+    for (var r = 0; r < cells.length; r += 7) rows.push('<div class="crow" role="row">' + cells.slice(r, r + 7).join('') + '</div>');
+    cal.innerHTML = rows.join('');
+
+    var line = $('#monthLine');
+    if (d && d.sources.length) {
+      var ms = C.monthSummary(d, y, m);
+      line.textContent = ms.days + ' nights in ' + title + ': ' + ms.booked + ' booked, ' + ms.free + ' free' +
+        (d.overlapNights ? ', ' + d.overlapNights + ' booked twice' : '');
+    } else {
+      line.textContent = 'No calendar loaded yet: nights show free until you add a .ics file.';
+    }
+  }
+
+  function renderOverlap(d) {
+    var el = $('#overlap');
+    if (!d || !d.sources.length) { el.innerHTML = ''; return; }
+    if (d.overlaps.length) {
+      var items = d.overlaps.map(function (o) {
+        return '<li><span class="od">' + esc(fmtRange(o.start, o.end)) + '</span><span class="os">' + esc(o.sources.join(' × ')) +
+          '</span><span class="on">' + o.nights + ' night' + (o.nights === 1 ? '' : 's') + '</span></li>';
+      }).join('');
+      el.innerHTML = '<div class="callout" role="alert"><div class="callout-t">' + d.overlapNights + ' night' + (d.overlapNights === 1 ? '' : 's') +
+        ' booked twice</div><ul>' + items + '</ul><p class="callout-note">Two calendars both hold these nights. Move or cancel one of the bookings on its channel before a guest arrives.</p></div>';
+    } else if (d.sources.length >= 2) {
+      el.innerHTML = '<p class="okline">No double bookings: the loaded calendars share no night.</p>';
+    } else {
+      el.innerHTML = '<p class="hintline">Add a second channel\'s .ics file to check for double bookings.</p>';
+    }
+  }
+
+  function renderTiles(d) {
+    var has = !!(d && d.sources.length);
+    var s = has ? d.summary : null;
+    $('#tStays').textContent = has ? String(s.stays) : '–';
+    $('#tStaysSub').textContent = has ? 'across ' + s.files + ' calendar' + (s.files === 1 ? '' : 's') : 'no calendars yet';
+    $('#tBooked').textContent = has ? String(s.bookedNext30) : '–';
+    $('#tFree').textContent = has ? String(s.freeNext30) : '–';
+    $('#tOverlap').textContent = has ? String(s.overlapNights) : '–';
+    $('#tileOverlap').classList.toggle('warn', has && s.overlapNights > 0);
+  }
+
+  function renderStays(d) {
+    var body = $('#staysBody');
+    var has = !!(d && d.sources.length);
+    var stays = d ? d.stays : [];
+    if (!has || !stays.length) {
+      body.innerHTML = '<tr><td colspan="4" class="empty">' + (has ? 'The loaded calendars have no stays.' : 'No stays yet. Drop a .ics file above, or load the sample calendars.') + '</td></tr>';
+    } else {
+      body.innerHTML = stays.map(function (st) {
+        var col = sourceColor(d.sources[st.si].color);
+        return '<tr><td><span class="src"><span class="dot" style="background:' + esc(col) + '"></span>' + esc(st.source) + '</span></td><td>' +
+          esc(fmtTable.format(dObj(st.start))) + '</td><td>' + esc(fmtTable.format(dObj(st.end))) + '</td><td class="num">' + st.nights + '</td></tr>';
+      }).join('');
+    }
+    $('#staysCount').textContent = has && stays.length ? stays.length + ' stay' + (stays.length === 1 ? '' : 's') : '';
+    var skipped = has ? d.files.reduce(function (a, f) { return a + (f.skipped || 0); }, 0) : 0;
+    $('#tableNote').textContent = skipped ? skipped + ' event' + (skipped === 1 ? '' : 's') + ' skipped (cancelled, marked free, or without dates).' : '';
+    $('#csv').disabled = !(has && stays.length);
+  }
+
+  function renderGaps(d) {
+    var sec = $('#gapsSection');
+    var gaps = d ? d.gaps : [];
+    if (!gaps.length) { sec.hidden = true; $('#gaps').innerHTML = ''; return; }
+    sec.hidden = false;
+    var shown = gaps.slice(0, 12);
+    var html = shown.map(function (g) {
+      return '<li><b>' + esc(fmtRange(g.start, g.end)) + '</b> <span>· ' + g.nights + ' night' + (g.nights === 1 ? '' : 's') + ' free</span></li>';
+    }).join('');
+    if (gaps.length > shown.length) html += '<li><span>' + (gaps.length - shown.length) + ' more gaps</span></li>';
+    $('#gaps').innerHTML = html;
+  }
+
+  function updateLive() {
+    var d = state.data;
+    var msg = '';
+    if (d && d.sources.length) {
+      msg = d.sources.length + ' calendar' + (d.sources.length === 1 ? '' : 's') + ' loaded: ' + d.summary.stays + ' stay' + (d.summary.stays === 1 ? '' : 's') +
+        ', ' + d.overlapNights + ' night' + (d.overlapNights === 1 ? '' : 's') + ' booked twice.';
+    }
+    if (msg !== lastLive) { lastLive = msg; $('#live').textContent = msg; }
+  }
+
+  // ---------- events ----------
+  $('#pick').addEventListener('click', function () { $('#file').click(); });
+  $('#file').addEventListener('change', function (e) {
+    state.errors = [];
+    handleFiles(e.target.files);
+    e.target.value = '';
+  });
+  var drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'dragend', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    state.errors = [];
+    handleFiles(e.dataTransfer && e.dataTransfer.files);
+  });
+  document.addEventListener('dragover', function (e) { e.preventDefault(); });
+  document.addEventListener('drop', function (e) { if (!drop.contains(e.target)) e.preventDefault(); });
+
+  $('#sample').addEventListener('click', sampleIcs);
+
+  $('#pasteAdd').addEventListener('click', function () {
+    var text = $('#pasteText').value;
+    var name = $('#pasteName').value.trim() || 'pasted.ics';
+    state.errors = [];
+    if (!text.trim()) {
+      state.errors.push({ name: name, error: 'Paste the iCal text first. It starts with BEGIN:VCALENDAR.' });
+      render();
+      return;
+    }
+    if (addSource(name, text)) {
+      $('#pasteText').value = '';
+      render();
+    }
+  });
+
+  $('#linkTry').addEventListener('click', function () {
+    var raw = $('#linkUrl').value.trim().replace(/^webcals?:\/\//i, 'https://');
+    state.errors = [];
+    var url;
+    try { url = new URL(raw); } catch (e) {
+      state.errors.push({ name: 'Link', error: 'That is not a full link. Paste a link that starts with https://' });
+      render();
+      return;
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+      state.errors.push({ name: 'Link', error: 'Only http and https calendar links can be tried.' });
+      render();
+      return;
+    }
+    var host = url.hostname;
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    fetch(url.href, { signal: ctrl ? ctrl.signal : undefined, credentials: 'omit', redirect: 'follow' })
+      .then(function (res) {
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        var name = (host.replace(/^www\./, '') + url.pathname).replace(/\/+$/, '').slice(0, 90) || host;
+        state.errors = [];
+        addSource(name, text);
+        render();
+      })
+      .catch(function (err) {
+        if (timer) clearTimeout(timer);
+        var msg = err && err.name === 'AbortError'
+          ? 'The link took too long to answer.'
+          : (err && /^HTTP /.test(err.message)
+            ? 'The server answered ' + err.message + '. Check the link in a new tab.'
+            : 'Your browser could not read that link. Most calendar hosts (Airbnb, Booking.com, Vrbo) do not let a web page fetch their iCal link. Open the link in a new tab to download the .ics file, then drop the file above.');
+        state.errors.push({ name: host || 'Link', error: msg });
+        render();
+      });
+  });
+
+  $('#files').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-remove]') : null;
+    if (!btn) return;
+    var name = btn.getAttribute('data-remove');
+    state.files = state.files.filter(function (f) { return f.name !== name; });
+    state.errors = [];
+    recompute(false);
+  });
+
+  $('#prev').addEventListener('click', function () {
+    var m = state.view.m - 1, y = state.view.y;
+    if (m < 0) { m = 11; y--; }
+    state.view = { y: y, m: m };
+    renderCalendar(state.data);
+  });
+  $('#next').addEventListener('click', function () {
+    var m = state.view.m + 1, y = state.view.y;
+    if (m > 11) { m = 0; y++; }
+    state.view = { y: y, m: m };
+    renderCalendar(state.data);
+  });
+  $('#todayBtn').addEventListener('click', function () {
+    state.view = { y: +state.today.slice(0, 4), m: +state.today.slice(5, 7) - 1 };
+    renderCalendar(state.data);
+  });
+
+  $('#csv').addEventListener('click', function () {
+    var d = state.data;
+    if (!d || !d.stays.length) return;
+    var sep = $('#semi').checked ? ';' : ',';
+    var csv = C.staysCsv(d.stays, { sep: sep });
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'ical-stays.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  });
+
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: light)');
+    if (mq.addEventListener) mq.addEventListener('change', function () { render(); });
+  }
+
+  state.data = C.analyze([], { tz: tz, today: state.today });
+  render();
+})();
+</script>
+</body>
+</html>
